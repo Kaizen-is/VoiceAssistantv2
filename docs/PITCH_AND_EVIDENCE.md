@@ -1,4 +1,4 @@
-# Pitch and Evidence — Strong vs Weak
+﻿# Pitch and Evidence — Strong vs Weak
 
 Side-by-side examples of how to describe this project. Both versions are true; only one lands.
 
@@ -32,7 +32,7 @@ Six sentences, six things any Siri clone could claim. Nothing specific. Nothing 
 
 > **[Problem]** Every mainstream voice assistant lives in someone else's cloud, in English only, and closed to modification. A bilingual Windows user who wants to open Chrome by voice AND own the code has zero good options.
 >
-> **[Solution]** JarvisAssistant is a five-stage local pipeline: openWakeWord for the hotword, faster-whisper for STT, Gemini function calling for intent, plain-Python skills for the actions, and OmniVoice zero-shot cloning for the reply. All local except one Gemini API call per command. Runs in about 6 GB VRAM idle.
+> **[Solution]** JarvisAssistant is a five-stage local pipeline: openWakeWord for the hotword, faster-whisper for STT, OpenAI function calling for intent, plain-Python skills for the actions, and OmniVoice zero-shot cloning for the reply. All local except one OpenAI API call per command. Runs in about 6 GB VRAM idle.
 >
 > **[Novelty]** Two things aren't in any tutorial I found. First: I fine-tuned Qwen 2.5 1.5B with rank-16 LoRA on a hand-built bilingual dataset of 508 examples specifically to rewrite skill output in a consistent formal voice — token accuracy 93.5%, eval loss 0.256. Second: instead of asking the user for a voice sample, the project auto-generates two reference clips (one per language) from Microsoft's edge-tts and clones from those on every call, so the voice identity never drifts.
 >

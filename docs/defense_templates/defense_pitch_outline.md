@@ -1,4 +1,4 @@
-# Defense Pitch Outline — 90 seconds
+﻿# Defense Pitch Outline — 90 seconds
 
 Read this out loud once before the defense. Time it — should land at 90 seconds ± 10.
 
@@ -14,7 +14,7 @@ Every mainstream voice assistant is cloud-only, English-first, and closed. A bil
 
 **[0:35 – 1:00] Solution**
 
-Five stages, all wired by one file. Wake word from openWakeWord. Speech to text from faster-whisper. Intent from Gemini function calling — 13 tool schemas, one API call per command. Skills are plain Python functions. Text to speech from OmniVoice with zero-shot voice cloning. And a Qwen 1.5B LoRA I fine-tuned on 508 examples that rewrites every skill output in a formal voice before it hits TTS.
+Five stages, all wired by one file. Wake word from openWakeWord. Speech to text from faster-whisper. Intent from OpenAI function calling — 13 tool schemas, one API call per command. Skills are plain Python functions. Text to speech from OmniVoice with zero-shot voice cloning. And a Qwen 1.5B LoRA I fine-tuned on 508 examples that rewrites every skill output in a formal voice before it hits TTS.
 
 **[1:00 – 1:20] Evidence and novelty**
 

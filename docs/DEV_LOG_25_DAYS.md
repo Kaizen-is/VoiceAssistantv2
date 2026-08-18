@@ -1,6 +1,6 @@
 # Development Log — JarvisAssistant
 
-25 days, 2026-07-23 to 2026-08-16. First-person, day-by-day. Time estimates are actual, not planned.
+27 days, 2026-07-23 to 2026-08-18. First-person, day-by-day. Time estimates are actual, not planned.
 
 ---
 
@@ -95,13 +95,30 @@ Also chased down a nasty SSL issue: this machine's `certifi` bundle doesn't trus
 ### Day 25 — 2026-08-16 (Sun) · ~5h
 Ship day. Bumped the Gemini model from `gemini-2.0-flash` (returns 404 for new callers now) to `gemini-flash-latest`. Fixed the TRL API drift in `train_lora.py` for TRL ≥ 1.10 (`processing_class=`, `max_length=`, `warmup_steps=`). Added the MIT LICENSE with a NOTICE section explaining OmniVoice's CC-BY-NC license. Wrote a full README with a Troubleshooting section covering the three problems that took me the longest to solve.
 
-Initialized git and made three clean commits: `Initial commit`, `config: use gemini-flash-latest`, and `tts: language-aware voice cloning with fixed RU/EN references`. Wrote this log, the defense pack, and the presentation. Recorded the demo. Done.
+Initialized git and made three clean commits: `Initial commit`, `config: use gemini-flash-latest`, and `tts: language-aware voice cloning with fixed RU/EN references`. Wrote this log, the defense pack, and the presentation.
+
+### Day 26 — 2026-08-17 (Mon) · ~4h
+Gemini started throwing 503 UNAVAILABLE on the first live demo attempt. Free-tier flakiness. Migrated the `LLM` class to OpenAI (`gpt-4o-mini`) — 30 minutes because `LLM.call()` was already abstracted behind a dataclass return. Bumped `.env.example` and requirements accordingly. Also discovered a language-drift bug: on garbled English input the LLM sometimes replied in Russian; and even on clean Russian input, the stylizer (LoRA fine-tuned only on same-language pairs) produced garbage when skill output was English. Fix: pass the STT-detected language explicitly through the whole pipeline (`llm.call(text, lang)`, `dispatcher.dispatch(name, args, lang)`, `stylizer.stylize(text, lang)`) so each stage generates in the right language.
+
+Added a big batch of new skills to bring the dispatcher from 13 → 24: `type_text` (types into focused window, e.g. for writing in Notepad), `take_screenshot`, media keys (`play_pause_media`, `next_track`, `previous_track`), `lock_screen`, `open_folder`, Steam launcher (`launch_game` with ~20 popular titles + `open_steam`), Telegram messaging (`send_telegram` uses `tg://resolve` with pre-filled text + auto-Enter after 2.5 s). Added `EXPLICIT_PATHS` fallback in `apps.py` for Steam/Telegram/Discord that don't always register in Windows App Paths. Added Russian aliases for common app names (`блокнот`, `стим`, `телеграм`).
+
+### Day 27 — 2026-08-18 (Tue) · ~3h
+Defense-review pass. Received feedback flagging several gaps:
+
+- **LoRA artifacts not shipped** — reviewers couldn't confirm the fine-tune actually happened. Fix: track `adapter_config.json`, `trainer_state.json`, `chat_template.jinja` in git (the 74 MB `.safetensors` stays out; regeneration is one command).
+- **93.5% token accuracy claim unverifiable** — the number came from a manual eyeball. Wrote `eval_stylizer.py` that computes it honestly on the 56-row val set and prints a per-row diff table.
+- **`shell=True` in `apps.open_application`** was a code injection surface for unknown `app_name`. Replaced with an allowlist over `ALIASES ∪ EXPLICIT_PATHS`; unknown names are rejected. Kept `os.startfile()` for the whitelisted case (safer than `start` via shell).
+- **Skills with side effects had no visible confirmation** — added `[!!] risky action:` printout in the dispatcher for `lock_screen`, `close_application`, `send_telegram`, `type_text`, `set_volume`, `mute`, `unmute`. Documented in README under "Safety".
+- **Docs mixed old Gemini setup with current OpenAI setup** — bulk-replaced across all non-log docs; kept the Gemini mentions in this dev log as honest history.
+- **No Privacy section** explaining that transcript text goes to OpenAI — added to README.
+
+Also cleaned the identity metadata on all commits (`git filter-branch --env-filter`) so the repo attributes work to my GitHub handle only, not to any personal email leaked in an earlier local git config.
 
 ---
 
 ## Meta
 
-- **Total: ~82 hours over 25 days** (average ~3.3 h/day, range 2–5 h).
+- **Total: ~89 hours over 27 days** (average ~3.3 h/day, range 2–5 h).
 - **Longest single session:** Day 16 (dataset build + augmentation) and Day 17 (first LoRA training run).
 - **Longest debugging session:** the wake-word self-trigger on Day 14 — took an hour to realise it was context bleed and not audio bleed.
 - **Biggest surprise:** how much the SSL cert issue on Day 24 delayed a supposedly "just install and go" step. Two months of dev work should not be blocked by a missing trust root.

@@ -9,19 +9,26 @@ def test_aliases_map_common_names():
     assert apps.ALIASES["calculator"] == "calc"
 
 
-def test_open_application_uses_start_command(monkeypatch):
+def test_open_application_uses_os_startfile(monkeypatch):
     calls = []
-
-    class FakePopen:
-        def __init__(self, cmd, shell=False):
-            calls.append((cmd, shell))
-
-    monkeypatch.setattr(apps.subprocess, "Popen", FakePopen)
+    monkeypatch.setattr(apps.os, "startfile", lambda p: calls.append(p))
 
     msg = apps.open_application("Chrome")
 
-    assert calls == [('start "" chrome', True)]
+    assert calls == ["chrome"]
     assert "Chrome" in msg
+
+
+def test_open_application_rejects_unknown_apps(monkeypatch):
+    # An app not in ALIASES/EXPLICIT_PATHS must not be launched — this closes
+    # the shell=True code-injection surface from the previous version.
+    calls = []
+    monkeypatch.setattr(apps.os, "startfile", lambda p: calls.append(p))
+
+    msg = apps.open_application("some_random_untrusted_app; rm -rf /")
+
+    assert calls == [], "Rejected app should never reach os.startfile"
+    assert "allowlist" in msg
 
 
 def test_close_application_calls_taskkill_with_exe(monkeypatch):

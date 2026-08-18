@@ -206,12 +206,33 @@ TOOL_SCHEMAS = [
 ]
 
 
+# Skills with side effects the user should be visibly aware of. When the
+# dispatcher runs one of these, it prints "[!!] risky action: ..." to the
+# console so there is a traceable record in the demo log. Not a hard block —
+# a user who wants to disable a skill entirely deletes its entry from SKILLS.
+RISKY_SKILLS = {
+    "lock_screen",          # locks the workstation
+    "close_application",    # force-kills a process (unsaved work lost)
+    "send_telegram",        # sends a message on the user's behalf
+    "type_text",            # keyboard emulation into focused window
+    "set_volume",           # changes system audio
+    "mute",
+    "unmute",
+    "take_screenshot",      # writes a PNG to Desktop
+    "launch_game",          # starts a Steam game
+    "open_steam",
+}
+
+
 def dispatch(tool_name: str, tool_args: dict, lang: str = "en") -> str:
     """Look up the skill, call it, return the string response for TTS."""
     # Ищем функцию и вызываем с аргументами + языком пользователя
     func = SKILLS.get(tool_name)
     if func is None:
         return f"Unknown skill: {tool_name}"
+    if tool_name in RISKY_SKILLS:
+        # Видимое предупреждение перед действием с побочным эффектом
+        print(f"[!!] risky action: {tool_name}({tool_args or {}})")
     try:
         return func(lang=lang, **(tool_args or {}))
     except Exception as e:

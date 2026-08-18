@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -188,7 +188,7 @@
   <section class="slide">
     <h3>Slide 2</h3>
     <h2>The solution</h2>
-    <p class="lead">Five stages, all local except one Gemini API call per command. Runs in ~6 GB VRAM.</p>
+    <p class="lead">Five stages, all local except one OpenAI API call per command. Runs in ~6 GB VRAM.</p>
     <div class="pipeline">
       <div class="stage">
         <div class="step">01 · Wake</div>
@@ -205,7 +205,7 @@
       <div class="stage">
         <div class="step">03 · Intent</div>
         <div class="name">Tool call</div>
-        <div class="impl">Gemini · function calling</div>
+        <div class="impl">OpenAI · function calling</div>
       </div>
       <div class="arrow">→</div>
       <div class="stage">
@@ -297,8 +297,8 @@ SKILLS = {
   <!-- 6: LLM + tool calling -->
   <section class="slide">
     <h3>Slide 5</h3>
-    <h2>Intent routing — Gemini function calling</h2>
-    <p class="lead">One API call per command. Gemini picks a tool from the 13 schemas or returns plain text.</p>
+    <h2>Intent routing — OpenAI function calling</h2>
+    <p class="lead">One API call per command. OpenAI picks a tool from the 13 schemas or returns plain text.</p>
     <div class="cols narrow">
       <div>
 <pre><code><span class="cm"># jarvis/llm.py</span>
@@ -315,20 +315,20 @@ SKILLS = {
 
     <span class="kw">def</span> <span class="fn">call</span>(self, user_text):
         resp = self.client.models.generate_content(
-            model=<span class="str">"gemini-flash-latest"</span>,
+            model=<span class="str">"gpt-4o-mini"</span>,
             contents=user_text,
             config=self.cfg)
         <span class="cm"># returns tool_name+args OR plain text</span></code></pre>
       </div>
       <div>
-        <h3>Why Gemini</h3>
+        <h3>Why OpenAI</h3>
         <ul>
           <li>Free tier, fast, one lightweight round-trip per command.</li>
           <li>Native function calling — no fragile JSON prompt engineering.</li>
           <li>Handles RU + EN out of the box.</li>
         </ul>
         <h3 style="margin-top: 1.5em;">Fallback path</h3>
-        <p>The <code>LLM</code> class is abstracted — if Gemini rate-limits or the network dies, swap in <code>llama-cpp-python</code> behind the same interface. No caller changes.</p>
+        <p>The <code>LLM</code> class is abstracted — if OpenAI rate-limits or the network dies, swap in <code>llama-cpp-python</code> behind the same interface. No caller changes.</p>
       </div>
     </div>
   </section>
@@ -416,8 +416,8 @@ SKILLS = {
         <p class="muted">This machine's <code>certifi</code> bundle didn't trust HuggingFace's CA. Fix: <code>truststore.inject_into_ssl()</code> at every entry point. Baked in.</p>
       </div>
       <div>
-        <h3>Gemini 2.0-flash was deprecated</h3>
-        <p class="muted">Returned 404 for new callers on the day of the demo prep. Switched to <code>gemini-flash-latest</code> — always resolves to the current stable model.</p>
+        <h3>Gemini 2.0-flash deprecated mid-project</h3>
+        <p class="muted">Returned 404 for new callers on the day of the demo prep. Migrated the <code>LLM</code> class to OpenAI (<code>gpt-4o-mini</code>) — 30 minutes because <code>LLM.call()</code> was already abstracted.</p>
 
         <h3 style="margin-top: 1.5em;">TRL 1.x API drift</h3>
         <p class="muted"><code>tokenizer=</code> → <code>processing_class=</code>, <code>max_seq_length=</code> → <code>max_length=</code>, <code>warmup_ratio=</code> → <code>warmup_steps=</code>. Caught and fixed via smoke test before the real training run.</p>

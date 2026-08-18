@@ -42,6 +42,6 @@ Everything in this `docs/` folder is *about* the project. The project itself is 
 ## Course
 
 - Code: **EXTC4** — Self-Work Capstone
-- Student: **Junior Jumanazarov**
-- Repo: <https://github.com/Kaizen-is/VoiceAssistant>
+- Student: **Islom Amanullayev**
+- Repo: <https://github.com/Kaizen-is/VoiceAssistantv2>
 - Defense date: *(fill in before printing)*

@@ -1,7 +1,7 @@
 """Entry point. Runs the wake-word → STT → LLM → skill → TTS loop forever."""
 # Точка входа проекта
 
-# Route SSL through the OS trust store — fixes HF/Gemini cert issues on some Windows setups
+# Route SSL through the OS trust store — fixes HF/OpenAI cert issues on some Windows setups
 try:
     import truststore
     truststore.inject_into_ssl()

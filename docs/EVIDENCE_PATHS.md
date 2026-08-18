@@ -1,4 +1,4 @@
-# Evidence Paths — where every artifact lives
+﻿# Evidence Paths — where every artifact lives
 
 The examiner will ask *"can you show me the X?"* This file is the answer: one row per artifact, one path per row, no digging.
 
@@ -26,7 +26,7 @@ The examiner will ask *"can you show me the X?"* This file is the answer: one ro
 | Central config | `config.py` | All tunables in one file |
 | Wake word | `jarvis/wake_word.py` | openWakeWord streamer, threshold 0.55 |
 | STT | `jarvis/stt.py` | faster-whisper small, GPU fp16 |
-| LLM routing | `jarvis/llm.py` | Gemini `gemini-flash-latest` + tool calling |
+| LLM routing | `jarvis/llm.py` | OpenAI `gpt-4o-mini` + function calling |
 | TTS | `jarvis/tts.py` | OmniVoice, language-aware ref selection |
 | Response stylizer | `jarvis/stylize.py` | Qwen 2.5 1.5B + LoRA, 4-bit nf4 |
 | Skill dispatcher | `jarvis/dispatcher.py` | SKILLS dict + TOOL_SCHEMAS, single source of truth |
@@ -99,9 +99,9 @@ Startup ~10 s (first launch downloads Whisper + Qwen + OmniVoice weights, ~2 GB 
 
 ## 8. Repository
 
-- URL: <https://github.com/Kaizen-is/VoiceAssistant>
+- URL: <https://github.com/Kaizen-is/VoiceAssistantv2>
 - Branch: `main`
-- Commits: 3 (initial, Gemini bump, TTS refactor) + this docs commit
+- Commits: initial + iterative (Gemini→OpenAI migration, TTS refactor, defense pack, hardening) — all authored as `Kaizen-is`
 - License: MIT with third-party NOTICE
 - CI: none (would be a nice next step, but tests run locally in a second)
 

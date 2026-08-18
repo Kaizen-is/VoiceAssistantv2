@@ -1,4 +1,4 @@
-# Final Action Plan — Post-Defense
+﻿# Final Action Plan — Post-Defense
 
 What ships now, what waits, what dies.
 
@@ -15,7 +15,7 @@ What ships now, what waits, what dies.
 
 - [ ] **Streaming STT.** Replace the fixed 5-second `record_seconds()` call with a VAD-driven variable-length recording. Cuts idle wait when commands are short. About a day of work.
 - [ ] **Speaker filter on wake word.** Train a small speaker-embedding classifier on 50 samples of my own "Hey Jarvis." Drops false-positive rate for other people in the room from "some" to "near zero." Half a day.
-- [ ] **Local LLM fallback.** Behind the existing `LLM` class interface, add `llama-cpp-python` as a fallback for when Gemini rate-limits or the network is down. About a day.
+- [ ] **Local LLM fallback.** Behind the existing `LLM` class interface, add `llama-cpp-python` as a fallback for when OpenAI rate-limits or the network is down. About a day.
 - [ ] **Metric script for the stylizer.** `eval_stylizer.py` that runs 100 held-out raw strings through both base Qwen and the fine-tuned adapter, scores by a second LLM judge, prints a comparison table. Formal evaluation to move the rubric self-grade from 3 to 4. Half a day.
 
 ## Medium-term (Quarter 1)
@@ -34,7 +34,7 @@ What ships now, what waits, what dies.
 
 - **Mobile app.** Different form factor, different constraints, would be a separate project.
 - **Commercial productisation.** OmniVoice is CC-BY-NC. Swapping the TTS backend is the migration path if this ever needs to be commercial.
-- **Fully offline everything.** Gemini stays as long as it's free and fast. A truly offline mode is a fallback, not a headline feature.
+- **Fully offline everything.** OpenAI stays as long as it's free and fast. A truly offline mode is a fallback, not a headline feature.
 - **Native GUI.** CLI is the demo surface. A GUI adds surface without adding function.
 
 ## Personal takeaways to carry into the next project

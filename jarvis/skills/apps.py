@@ -1,10 +1,11 @@
-"""Launch desktop applications on Windows."""
+"""Launch desktop applications on Windows — allowlisted, no shell=True."""
 # Запуск и закрытие приложений
 import glob
 import os
 import subprocess
 
-# Псевдонимы для удобных команд голосом
+# Псевдонимы для удобных команд голосом. VALUES here define the allowlist —
+# unknown app names from the LLM are rejected in open_application().
 ALIASES = {
     "chrome": "chrome",
     "firefox": "firefox",
@@ -22,6 +23,7 @@ ALIASES = {
     "telegram": "telegram",
     "discord": "discord",
     "steam": "steam",
+    # Russian aliases
     "стим": "steam",
     "телеграм": "telegram",
     "телеграмм": "telegram",
@@ -52,43 +54,64 @@ EXPLICIT_PATHS = {
     ],
 }
 
+# Union of everything we're willing to launch.
+ALLOWED = set(ALIASES.values()) | set(EXPLICIT_PATHS.keys())
+
 
 def _resolve_and_launch(target: str) -> bool:
-    """Try explicit paths first, then fall back to Windows `start`."""
+    """Try explicit installed paths first, fall back to Windows Shell via
+    os.startfile (which uses ShellExecute — no shell interpretation of the
+    target string, unlike subprocess with shell=True)."""
+    # 1) Explicit installed paths
     for path in EXPLICIT_PATHS.get(target, []):
-        # Some entries may use wildcards for versioned folders
         matches = glob.glob(path) if "*" in path else [path]
         for m in matches:
             if os.path.exists(m):
                 if m.endswith("Update.exe"):  # Discord's launcher quirk
-                    subprocess.Popen([m, "--processStart", "Discord.exe"])
+                    subprocess.Popen([m, "--processStart", "Discord.exe"], shell=False)
                 else:
-                    subprocess.Popen([m])
+                    os.startfile(m)
                 return True
-    # Fall back to App Paths / PATH lookup
-    subprocess.Popen(f'start "" {target}', shell=True)
-    return False
+    # 2) Fall through to Windows App Paths / PATH via os.startfile
+    try:
+        os.startfile(target)
+        return True
+    except OSError:
+        return False
 
 
 def open_application(app_name: str, lang: str = "en") -> str:
-    """Open a desktop app by common name. Tries known install paths first,
-    then Windows App Paths so registered apps (Chrome, Spotify, ...) resolve
-    without hardcoded exes."""
-    target = ALIASES.get(app_name.lower().strip(), app_name.lower().strip())
-    _resolve_and_launch(target)
+    """Open a desktop app by common name. Allowlist-enforced — unknown
+    names are rejected instead of silently invoking the shell."""
+    key = app_name.lower().strip()
+    target = ALIASES.get(key, key)
+    if target not in ALLOWED:
+        if lang == "ru":
+            return f"Приложение '{app_name}' не в списке разрешённых. Добавь его в ALIASES."
+        return f"App '{app_name}' is not in the allowlist. Add it to ALIASES or EXPLICIT_PATHS."
+    launched = _resolve_and_launch(target)
+    if not launched:
+        if lang == "ru":
+            return f"Не удалось запустить {app_name} — приложение не найдено."
+        return f"Failed to launch {app_name} — not found."
     if lang == "ru":
         return f"Открываю {app_name}"
     return f"Opening {app_name}"
 
 
 def close_application(app_name: str, lang: str = "en") -> str:
-    """Force-close all processes matching a given executable name."""
-    # Убиваем процесс через taskkill
-    exe = ALIASES.get(app_name.lower().strip(), app_name)
+    """Force-close all processes matching a given executable name. Allowlisted."""
+    key = app_name.lower().strip()
+    exe = ALIASES.get(key, key)
+    if exe not in ALLOWED:
+        if lang == "ru":
+            return f"Приложение '{app_name}' не в списке разрешённых."
+        return f"App '{app_name}' is not in the allowlist."
     if not exe.endswith(".exe"):
         exe += ".exe"
+    # Fixed argv, shell=False — no injection surface
     subprocess.run(["taskkill", "/F", "/IM", exe],
-                   capture_output=True, text=True)
+                   capture_output=True, text=True, shell=False)
     if lang == "ru":
         return f"{app_name} закрыт"
     return f"Closed {app_name}"

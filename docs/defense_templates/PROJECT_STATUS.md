@@ -1,6 +1,6 @@
 # Project Status — JarvisAssistant
 
-Snapshot as of **2026-08-16**. One page. If a status changes, update this file.
+Snapshot as of **2026-08-18**. One page. If a status changes, update this file.
 
 ---
 
@@ -14,17 +14,18 @@ Snapshot as of **2026-08-16**. One page. If a status changes, update this file.
 |---|---|---|
 | Wake word (openWakeWord) | ✅ done | Threshold 0.55, `hey_jarvis` model |
 | Speech-to-text (faster-whisper) | ✅ done | small model, GPU fp16, auto RU/EN |
-| Intent routing (Gemini + tool calls) | ✅ done | 13 tool schemas, `gemini-flash-latest` |
-| Skills (apps, web, system, volume) | ✅ done | 13 registered, all pass unit tests |
-| Response stylizer (Qwen 1.5B + LoRA) | ✅ done | Trained; eval loss 0.256 |
+| Intent routing (OpenAI + function calling) | ✅ done | 24 tool schemas, `gpt-4o-mini` |
+| Skills (apps, web, system, volume, desktop, gaming, messaging) | ✅ done | 24 registered, all pass unit tests |
+| Response stylizer (Qwen 1.5B + LoRA) | ✅ done | Trained; eval loss 0.256, adapter shipped |
 | TTS (OmniVoice) | ✅ done | Zero-shot clone, language-aware ref |
 | Reference voice generator | ✅ done | edge-tts → PyAV → WAV |
 | Unit tests | ✅ done | 16 tests, all green, ~1 s |
-| End-to-end demo | ✅ verified | 5 EN + 5 RU commands working |
+| End-to-end demo | ✅ verified | EN + RU commands live-tested |
 | Documentation | ✅ done | README, dev log, defense pack |
-| Git repo | ✅ done | 4 commits on `main` |
+| Git repo | ✅ done | Pushed to `VoiceAssistantv2` on `main` |
 | License + NOTICE | ✅ done | MIT + OmniVoice CC-BY-NC callout |
-| GitHub push | 🟡 pending | Waiting on user's PAT/interactive push |
+| Stylizer eval script | ✅ done | `eval_stylizer.py` computes token accuracy on val set |
+| Safety hardening | ✅ done | shell=False app launch, allowlist, risky-action warnings |
 | Defense presentation | ✅ done | `docs/presentation.html` |
 | CI | ⚪ not planned | Explicit non-goal for v1.0 |
 
@@ -48,28 +49,29 @@ Snapshot as of **2026-08-16**. One page. If a status changes, update this file.
 None. All previously blocking issues resolved:
 
 - ~~Python 3.13 wheel problem~~ → switched to `uv`-managed Python 3.11.
-- ~~SSL cert issue on HF/Gemini~~ → `truststore.inject_into_ssl()` baked into entry points.
-- ~~Gemini 2.0-flash deprecation~~ → bumped to `gemini-flash-latest`.
+- ~~SSL cert issue on HF/OpenAI~~ → `truststore.inject_into_ssl()` baked into entry points.
+- ~~Gemini 2.0-flash deprecation~~ → migrated to OpenAI `gpt-4o-mini` on 2026-08-18.
 - ~~TRL 1.x API drift~~ → updated `processing_class=`, `max_length=`, `warmup_steps=`.
 - ~~Manual WAV reference requirement~~ → auto-generated with edge-tts.
+- ~~Language drift (RU query, EN response)~~ → language passed explicitly through LLM + stylizer + skills.
+- ~~`shell=True` on unrestricted app_name~~ → app allowlist enforced; unlisted names rejected.
 
 ## Known non-blocking gaps
 
 - No GitHub Actions CI (documented in [`RUBRIC.md`](../RUBRIC.md)).
-- No formal stylizer benchmark against a baseline (documented in `RUBRIC.md` and `defense_templates/final_action_plan.md`).
+- Stylizer eval is honest but small (56 val rows). A larger held-out set with a second-model judge would strengthen the claim (documented in `defense_templates/final_action_plan.md`).
 - Wake word is speaker-independent, so false-positives on other people saying "Jarvis" (documented in `WORKSHEET.md` §4).
-- No screen-recorded demo in the README yet (todo in `final_action_plan.md`).
+- Screen-recorded demo recorded live during defense.
 
 ## Next actions (before defense)
 
-1. Push to GitHub (waiting on interactive auth from user's side).
-2. Record a 60-second demo (user is recording live from `python main.py` during defense).
-3. Print `defense_pitch_outline.md` — the 90-second opener.
-4. Rehearse the pitch once out loud.
+1. Print `defense_pitch_outline.md` — the 90-second opener.
+2. Rehearse the pitch once out loud.
+3. Have Notepad + Steam + Telegram open in the background for the demo commands.
 
 ## Contact
 
-- Author: **Junior Jumanazarov**
-- Email: **juniorjumanazarov@gmail.com**
-- Repo: <https://github.com/Kaizen-is/VoiceAssistant>
+- Author: **Islom Amanullayev**
+- GitHub: [@Kaizen-is](https://github.com/Kaizen-is)
+- Repo: <https://github.com/Kaizen-is/VoiceAssistantv2>
 - Course: **EXTC4** — Capstone / Self-Work

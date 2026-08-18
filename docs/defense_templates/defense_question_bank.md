@@ -1,4 +1,4 @@
-# Defense Question Bank
+﻿# Defense Question Bank
 
 Every question I could get asked, with a prepared answer. Grouped by topic. Answers are short on purpose — read the whole answer, then stop.
 
@@ -26,19 +26,19 @@ Start writing the dev log on day one, not day 21. Also, I would have adopted `uv
 ## B. Architecture (7 questions)
 
 **Q6 — Walk me through what happens between "Hey Jarvis" and hearing the response.**
-Mic frames stream into openWakeWord; on trigger the buffer resets and the mic switches into 5-second record mode. faster-whisper transcribes with auto language detection. The text plus the 13 tool schemas go to Gemini; Gemini returns either a function call or plain text. The dispatcher calls the matching Python function, which returns a short raw string. If the LoRA stylizer is loaded, Qwen 1.5B rewrites the string in a formal voice. OmniVoice clones from the language-appropriate reference and produces WAV. sounddevice plays it. Loop repeats.
+Mic frames stream into openWakeWord; on trigger the buffer resets and the mic switches into 5-second record mode. faster-whisper transcribes with auto language detection. The text plus the 13 tool schemas go to OpenAI; OpenAI returns either a function call or plain text. The dispatcher calls the matching Python function, which returns a short raw string. If the LoRA stylizer is loaded, Qwen 1.5B rewrites the string in a formal voice. OmniVoice clones from the language-appropriate reference and produces WAV. sounddevice plays it. Loop repeats.
 
 **Q7 — Why the dispatcher pattern?**
 Because I want adding a skill to be *two lines*, not a subclass. A dict lookup plus a JSON schema list is the smallest thing that could possibly work, and it's what shipped.
 
-**Q8 — Why Gemini and not a local LLM?**
-Bandwidth economy. One 200-token round trip per command is nothing. A local 7 B model would eat ~5 GB of VRAM I need for the stylizer and TTS. When Gemini rate-limits me, I already have the `LLM` class as an abstraction — swap to `llama-cpp-python` behind the same interface.
+**Q8 — Why OpenAI and not a local LLM?**
+Bandwidth economy. One 200-token round trip per command is nothing. A local 7 B model would eat ~5 GB of VRAM I need for the stylizer and TTS. when OpenAI rate-limits me, I already have the `LLM` class as an abstraction — swap to `llama-cpp-python` behind the same interface.
 
 **Q9 — Why OmniVoice specifically?**
 Zero-shot cloning with a 3–10 second reference, ~2.5 GB VRAM in fp16, works on Windows, permissive-enough for course use (CC-BY-NC). XTTS-v2 was ~9 GB, wouldn't fit alongside Qwen.
 
-**Q10 — Why the stylizer at all? Isn't Gemini's response already good?**
-Gemini's response is text. The stylizer specifically enforces "formal, ≤20 words, 'sir'/'сэр', match input language." It also lets me use small skill outputs like "It is 14:23" and get "It is 14:23, sir." consistently instead of Gemini's varying phrasings.
+**Q10 — Why the stylizer at all? Isn't OpenAI's response already good?**
+OpenAI's response is text. The stylizer specifically enforces "formal, ≤20 words, 'sir'/'сэр', match input language." It also lets me use small skill outputs like "It is 14:23" and get "It is 14:23, sir." consistently instead of OpenAI's varying phrasings.
 
 **Q11 — Why LoRA and not full fine-tuning?**
 1.5B params full-tune wouldn't fit on my 3060 in bf16. LoRA rank 16 trains ~18 M params (~1.18% of the model), fits in ~6 GB VRAM, adapter is 74 MB, done in 6 minutes.
@@ -111,9 +111,9 @@ None currently. Explicit gap — would be a GitHub Actions job running `pytest t
 ## F. Edge cases and honest failure modes (5 questions)
 
 **Q29 — What breaks if the internet drops?**
-Wake word, STT, and stylizer keep working — all local. Gemini call fails, so no skill routing. TTS keeps working — OmniVoice is local. So Jarvis would hear you, transcribe, but be unable to route. I don't currently have a fallback; a local intent classifier would be the fix.
+Wake word, STT, and stylizer keep working — all local. OpenAI call fails, so no skill routing. TTS keeps working — OmniVoice is local. So Jarvis would hear you, transcribe, but be unable to route. I don't currently have a fallback; a local intent classifier would be the fix.
 
-**Q30 — What if Gemini rate-limits me during the demo?**
+**Q30 — What if OpenAI rate-limits me during the demo?**
 Free tier is 15 req/min. I've hit it once. Recovery: wait 30 seconds. The `LLM` class is abstracted specifically so I could swap in `llama-cpp-python` behind it for offline resilience.
 
 **Q31 — What if someone else in the room says "Jarvis"?**

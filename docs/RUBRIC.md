@@ -1,4 +1,4 @@
-# Rubric — with Self-Assessment
+﻿# Rubric — with Self-Assessment
 
 Standard capstone rubric, adapted for a speech-and-LLM project. Every criterion gets a self-grade with justification.
 
@@ -38,7 +38,7 @@ Scale: 0 (missing) · 1 (started) · 2 (partial) · 3 (complete) · 4 (exceeds b
 | Criterion | Weight | Self-grade | Justification |
 |---|---|---|---|
 | Clear slides (structure, no wall of text) | 5 | **3** | `presentation.html` — 13 slides, at most one main point per slide. |
-| Live demo prepared | 5 | **3** | Startup ~3 s, five demo commands memorised, fallback if Gemini rate-limits. |
+| Live demo prepared | 5 | **3** | Startup ~3 s, five demo commands memorised, fallback if OpenAI rate-limits. |
 | Pitch (30-s and 3-min) rehearsed | 5 | **3** | Written out in `PITCH_AND_EVIDENCE.md`. Strong vs weak side by side. |
 | Q&A preparation | 5 | **3** | 30+ questions in `defense_templates/defense_question_bank.md` with answers. |
 

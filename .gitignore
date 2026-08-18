@@ -1,7 +1,16 @@
 .env
 __pycache__/
 *.pyc
-models/
+
+# Trained model weights are big / regenerable — don't track the safetensors,
+# but DO track the small training artifacts so reviewers can verify the run.
+models/**
+!models/jarvis-lora/
+!models/jarvis-lora/adapter_config.json
+!models/jarvis-lora/chat_template.jinja
+!models/jarvis-lora/trainer_state.json
+!models/jarvis-lora/README.md
+
 *.wav
 !assets/ref_en.wav
 !assets/ref_ru.wav

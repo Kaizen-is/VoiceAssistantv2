@@ -1,4 +1,4 @@
-# Capstone Worksheet — JarvisAssistant
+﻿# Capstone Worksheet — JarvisAssistant
 
 One page. Every section answers the question the examiner will ask.
 
@@ -16,7 +16,7 @@ A pipeline of five stages, each an off-the-shelf model wired together by a singl
 
 1. **Wake word** — `openWakeWord` pretrained `hey_jarvis` (ONNX, 2 MB, always-on, ~1% CPU)
 2. **STT** — `faster-whisper small` on GPU (fp16, VAD-filtered, auto RU/EN detection)
-3. **Intent routing** — Google Gemini `gemini-flash-latest` with function calling, 13 tool schemas
+3. **Intent routing** — OpenAI `gpt-4o-mini` with function calling, 24 tool schemas
 4. **Skills** — plain Python functions that call Windows APIs (subprocess, pycaw, webbrowser, psutil)
 5. **Voice** — Qwen 2.5 1.5B + Jarvis LoRA rewrites raw skill output in a formal voice, then OmniVoice clones to a fixed per-language reference clip
 
@@ -51,7 +51,7 @@ If I had another two weeks:
 
 ## 6. Risks and honest caveats
 
-- **API dependency:** Gemini free-tier rate limits (~15 requests/min) will bite in a heavy demo. Fallback plan: swap to a local 7 B model via `llama-cpp-python` — the `LLM` class already abstracts this behind `call()`.
+- **API dependency:** OpenAI transient 503s and per-key rate limits can bite in a heavy demo. Fallback plan: swap to a local 7 B model via `llama-cpp-python` — the `LLM` class already abstracts this behind `call()`.
 - **OmniVoice on GPU:** ~2.5 GB VRAM. On my 12 GB card, plus Qwen 1.5B in 4-bit (~1 GB) plus Whisper small in fp16 (~1 GB), I sit at ~5 GB during idle and ~7 GB during a full turn. Room to grow to Whisper `medium` or Qwen 3 B before things get tight.
 - **Voice cloning ethics:** the reference clips are AI-generated Microsoft voices, not a real person's voice, precisely to sidestep this. If someone drops a real person's clip into `assets/`, they own that decision.
 

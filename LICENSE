@@ -1,6 +1,6 @@
 MIT License
 
-Copyright (c) 2026 Junior Jumanazarov
+Copyright (c) 2026 Islom Amanullayev
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -34,4 +34,6 @@ following third-party components, each under its own license:
 - **Qwen 2.5 1.5B Instruct (Alibaba)** — Apache 2.0.
 - **faster-whisper (Guillaume Klein)** — MIT.
 - **openWakeWord (David Scripka)** — Apache 2.0.
-- **google-genai SDK** — Apache 2.0.
+- **OpenAI Python SDK** — Apache 2.0.
+- **edge-tts** — GPL-3.0.
+- **truststore** — MIT.

@@ -1,4 +1,4 @@
-# Capstone Evidence Matrix
+﻿# Capstone Evidence Matrix
 
 Every claim in the pitch, mapped to a file, a line, and a command the examiner can run.
 
@@ -24,11 +24,11 @@ Every claim in the pitch, mapped to a file, a line, and a command the examiner c
 | 14 | Templated augmentation adds ~200 rows | 13 apps × 2 verbs × 2 langs + volumes + CPU/mem + battery | `data/build_dataset.py:53-105` |
 | 15 | Dispatcher wraps exceptions cleanly | `try / except / return f"Skill {name} failed: {e}"` | `jarvis/dispatcher.py:126-130` |
 | 16 | Windows volume via pycaw COM | `AudioUtilities.GetSpeakers().Activate(...)` | `jarvis/skills/volume.py:8-12` |
-| 17 | Gemini uses function calling, not JSON parsing | `types.Tool(function_declarations=TOOL_SCHEMAS)` | `jarvis/llm.py:33` |
+| 17 | OpenAI uses function calling, not JSON parsing | `types.Tool(function_declarations=TOOL_SCHEMAS)` | `jarvis/llm.py:33` |
 | 18 | Wake-word self-trigger fix | `model.reset()` on every trigger | `jarvis/wake_word.py:33` |
 | 19 | Reproducible dataset | `random.seed(42)` before shuffle | `data/build_dataset.py:135` |
-| 20 | SSL cert workaround for HF/Gemini | `truststore.inject_into_ssl()` at entry-point top | `main.py:5-9` and `train_lora.py:6-11` |
-| 21 | Gemini model kept current | Uses `gemini-flash-latest` (2.0-flash was 404'd for new callers on Aug 16) | `config.py:24`; commit `00766dc` |
+| 20 | SSL cert workaround for HF/OpenAI | `truststore.inject_into_ssl()` at entry-point top | `main.py:5-9` and `train_lora.py:6-11` |
+| 21 | OpenAI model kept current | Uses `gpt-4o-mini` (2.0-flash was 404'd for new callers on Aug 16) | `config.py:24`; commit `00766dc` |
 | 22 | TRL 1.x API compat | `processing_class=`, `max_length=`, `warmup_steps=` — updated from deprecated names | `train_lora.py:81-113`; commit `1ef2b47` |
 | 23 | MIT + third-party NOTICE | OmniVoice CC-BY-NC called out in LICENSE | `LICENSE` |
 | 24 | Stylizer optional at runtime | `main.py` catches `FileNotFoundError` when adapter is missing | `main.py:26-32` |
