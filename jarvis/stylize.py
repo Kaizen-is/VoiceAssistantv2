@@ -51,11 +51,17 @@ class Stylizer:
         self.model = PeftModel.from_pretrained(base, str(adapter))
         self.model.eval()
 
-    def stylize(self, text: str) -> str:
+    def stylize(self, text: str, lang: str = "en") -> str:
         """Rewrite `text` in Jarvis's voice. Deterministic — same input → same output."""
-        # Формируем промпт по шаблону чата
+        # Явно указываем язык — иначе адаптер может смешать языки
+        lang_name = {"en": "English", "ru": "Russian"}.get(lang, "English")
+        system_msg = (
+            f"{STYLE_SYSTEM_PROMPT}\n\n"
+            f"Respond in {lang_name}. Address the user as "
+            f"{'sir' if lang == 'en' else 'сэр'}."
+        )
         messages = [
-            {"role": "system", "content": STYLE_SYSTEM_PROMPT},
+            {"role": "system", "content": system_msg},
             {"role": "user", "content": text},
         ]
         prompt = self.tokenizer.apply_chat_template(

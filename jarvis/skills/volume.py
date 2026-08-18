@@ -12,25 +12,30 @@ def _get_endpoint():
     return cast(interface, POINTER(IAudioEndpointVolume))
 
 
-def set_volume(percent: int) -> str:
+def set_volume(percent: int, lang: str = "en") -> str:
     """Set system volume to percent (0–100)."""
     # Обрезаем в диапазон 0-100
     percent = max(0, min(100, int(percent)))
     _get_endpoint().SetMasterVolumeLevelScalar(percent / 100.0, None)
+    if lang == "ru":
+        return f"Громкость установлена на {percent} процентов"
     return f"Volume set to {percent} percent"
 
 
-def get_volume() -> str:
+def get_volume(lang: str = "en") -> str:
     # Текущая громкость в процентах
     level = _get_endpoint().GetMasterVolumeLevelScalar()
-    return f"Volume is at {int(level * 100)} percent"
+    pct = int(level * 100)
+    if lang == "ru":
+        return f"Громкость на уровне {pct} процентов"
+    return f"Volume is at {pct} percent"
 
 
-def mute() -> str:
+def mute(lang: str = "en") -> str:
     _get_endpoint().SetMute(1, None)
-    return "Muted"
+    return "Звук выключен" if lang == "ru" else "Muted"
 
 
-def unmute() -> str:
+def unmute(lang: str = "en") -> str:
     _get_endpoint().SetMute(0, None)
-    return "Unmuted"
+    return "Звук включён" if lang == "ru" else "Unmuted"

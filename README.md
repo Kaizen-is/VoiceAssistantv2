@@ -6,7 +6,7 @@ AI/ML course project.
 **Stack:**
 - Wake word: `openWakeWord` (pre-trained `hey_jarvis`, ~2 MB, always-on)
 - STT: `faster-whisper` small (multilingual, GPU)
-- LLM: Google Gemini API (free tier) with function calling
+- LLM: OpenAI API (`gpt-4o-mini` by default) with function calling
 - TTS: `OmniVoice` 0.6B with zero-shot voice cloning
 - Skills: Python functions that call Windows APIs (subprocess, psutil, pycaw, webbrowser)
 
@@ -25,9 +25,9 @@ pip install torch==2.8.0+cu128 torchaudio==2.8.0+cu128 --extra-index-url https:/
 # 3. Install everything else
 pip install -r requirements.txt
 
-# 4. Get a free Gemini API key at https://aistudio.google.com/apikey
+# 4. Get an OpenAI API key at https://platform.openai.com/api-keys
 copy .env.example .env
-# Then edit .env and paste your key
+# Then edit .env and paste your key (line: OPENAI_API_KEY=sk-...)
 
 # 5. Add a voice reference clip
 #    See assets/README.md — drop a 3-10 second WAV named jarvis_10s.wav

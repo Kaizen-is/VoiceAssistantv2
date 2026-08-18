@@ -29,7 +29,9 @@ def test_dispatch_passes_kwargs(monkeypatch):
     monkeypatch.setitem(SKILLS, "open_application", fake)
     out = dispatch("open_application", {"app_name": "Chrome"})
     assert out == "ok"
-    assert captured == {"app_name": "Chrome"}
+    # dispatch adds lang="en" by default; tool args come through unchanged
+    assert captured["app_name"] == "Chrome"
+    assert captured["lang"] == "en"
 
 
 def test_dispatch_wraps_skill_exceptions(monkeypatch):

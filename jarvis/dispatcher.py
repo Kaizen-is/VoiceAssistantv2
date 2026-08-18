@@ -4,7 +4,7 @@ Adding a new skill = write a Python function in jarvis/skills/,
 then add one entry to SKILLS and one to TOOL_SCHEMAS below. That's it.
 """
 # Реестр скиллов и их схемы для LLM
-from jarvis.skills import apps, web, system, volume
+from jarvis.skills import apps, web, system, volume, desktop, gaming, messaging
 
 # --- Таблица диспетчера: имя → функция ---
 SKILLS = {
@@ -21,6 +21,17 @@ SKILLS = {
     "get_volume":         volume.get_volume,
     "mute":               volume.mute,
     "unmute":             volume.unmute,
+    "type_text":          desktop.type_text,
+    "take_screenshot":    desktop.take_screenshot,
+    "play_pause_media":   desktop.play_pause_media,
+    "next_track":         desktop.next_track,
+    "previous_track":     desktop.previous_track,
+    "lock_screen":        desktop.lock_screen,
+    "open_folder":        desktop.open_folder,
+    "launch_game":        gaming.launch_game,
+    "open_steam":         gaming.open_steam,
+    "send_telegram":      messaging.send_telegram,
+    "open_telegram_chat": messaging.open_telegram_chat,
 }
 
 # --- Схемы для LLM (JSON-schema стиль) ---
@@ -114,17 +125,95 @@ TOOL_SCHEMAS = [
         "description": "Unmute the system master volume.",
         "parameters": {"type": "object", "properties": {}},
     },
+    {
+        "name": "type_text",
+        "description": "Type the given text into whatever window is currently focused (e.g., after opening Notepad, use this to write in it).",
+        "parameters": {
+            "type": "object",
+            "properties": {"text": {"type": "string", "description": "Exact text to type."}},
+            "required": ["text"],
+        },
+    },
+    {
+        "name": "take_screenshot",
+        "description": "Capture the full screen and save a PNG to the Desktop with a timestamp.",
+        "parameters": {"type": "object", "properties": {}},
+    },
+    {
+        "name": "play_pause_media",
+        "description": "Toggle play/pause on the currently active media player (Spotify, YouTube, etc.).",
+        "parameters": {"type": "object", "properties": {}},
+    },
+    {
+        "name": "next_track",
+        "description": "Skip to the next media track.",
+        "parameters": {"type": "object", "properties": {}},
+    },
+    {
+        "name": "previous_track",
+        "description": "Go back to the previous media track.",
+        "parameters": {"type": "object", "properties": {}},
+    },
+    {
+        "name": "lock_screen",
+        "description": "Lock the Windows workstation (returns to sign-in screen).",
+        "parameters": {"type": "object", "properties": {}},
+    },
+    {
+        "name": "open_folder",
+        "description": "Open a standard user folder in Windows Explorer. Accepts: downloads, documents, desktop, pictures, music, videos.",
+        "parameters": {
+            "type": "object",
+            "properties": {"folder_name": {"type": "string", "description": "One of: downloads, documents, desktop, pictures, music, videos."}},
+            "required": ["folder_name"],
+        },
+    },
+    {
+        "name": "launch_game",
+        "description": "Launch a Steam game by common name (e.g. 'CS2', 'Dota 2', 'GTA V', 'Cyberpunk', 'Elden Ring'). Steam must be installed and signed in.",
+        "parameters": {
+            "type": "object",
+            "properties": {"game_name": {"type": "string", "description": "Common name of the game."}},
+            "required": ["game_name"],
+        },
+    },
+    {
+        "name": "open_steam",
+        "description": "Open the Steam client itself (main window), without launching any specific game.",
+        "parameters": {"type": "object", "properties": {}},
+    },
+    {
+        "name": "send_telegram",
+        "description": "Send a Telegram message to a specific @username. Requires Telegram Desktop installed and signed in. Opens the chat, pre-fills the text, and presses Enter to send.",
+        "parameters": {
+            "type": "object",
+            "properties": {
+                "recipient": {"type": "string", "description": "Telegram @username (leading @ optional)."},
+                "message": {"type": "string", "description": "Exact message text to send."},
+            },
+            "required": ["recipient", "message"],
+        },
+    },
+    {
+        "name": "open_telegram_chat",
+        "description": "Open a Telegram chat with a specific @username WITHOUT sending anything (for browsing or manually typing).",
+        "parameters": {
+            "type": "object",
+            "properties": {"recipient": {"type": "string", "description": "Telegram @username."}},
+            "required": ["recipient"],
+        },
+    },
 ]
 
 
-def dispatch(tool_name: str, tool_args: dict) -> str:
+def dispatch(tool_name: str, tool_args: dict, lang: str = "en") -> str:
     """Look up the skill, call it, return the string response for TTS."""
-    # Ищем функцию и вызываем с аргументами
+    # Ищем функцию и вызываем с аргументами + языком пользователя
     func = SKILLS.get(tool_name)
     if func is None:
         return f"Unknown skill: {tool_name}"
     try:
-        return func(**(tool_args or {}))
+        return func(lang=lang, **(tool_args or {}))
     except Exception as e:
         # Ошибку возвращаем как строку — озвучится
         return f"Skill {tool_name} failed: {e}"

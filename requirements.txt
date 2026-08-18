@@ -1,7 +1,7 @@
 # Core AI stack
 faster-whisper==1.0.3
 openwakeword==0.6.0
-google-genai>=0.3.0
+openai>=1.50   # LLM routing via function calling
 omnivoice  # k2-fsa OmniVoice — install AFTER torch (see README)
 
 # Audio I/O
@@ -13,6 +13,7 @@ numpy>=1.26,<3.0   # numpy 2.x needed for prebuilt wheels on Python 3.13
 psutil==6.0.0
 pycaw==20240210  # Windows volume control
 comtypes==1.4.5  # pycaw dependency
+keyboard>=0.13  # type into focused window + media keys (used by desktop skills)
 
 # Utils
 python-dotenv==1.0.1

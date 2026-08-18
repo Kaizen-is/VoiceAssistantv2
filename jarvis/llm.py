@@ -1,14 +1,14 @@
-"""Gemini LLM wrapper — takes user text, returns either a tool call or a spoken reply.
+"""OpenAI LLM wrapper — takes user text, returns either a tool call or a spoken reply.
 
-Uses Google's `google-genai` SDK with function calling. The tool schemas
+Uses OpenAI's chat completions API with function calling. The tool schemas
 come from jarvis.dispatcher.TOOL_SCHEMAS.
 """
-# Роутинг команд через Gemini API
+# Роутинг команд через OpenAI API
+import json
 import os
 from dataclasses import dataclass
 
-from google import genai
-from google.genai import types
+from openai import OpenAI
 
 import config
 from jarvis.dispatcher import TOOL_SCHEMAS
@@ -17,44 +17,52 @@ from jarvis.dispatcher import TOOL_SCHEMAS
 @dataclass
 class LLMResult:
     # Результат вызова LLM
-    tool_name: str | None      # если Gemini выбрал скилл
+    tool_name: str | None      # если модель выбрала скилл
     tool_args: dict | None
     text: str | None           # если просто ответ текстом
 
 
 class LLM:
     def __init__(self):
-        api_key = os.environ.get("GEMINI_API_KEY")
+        api_key = os.environ.get("OPENAI_API_KEY")
         if not api_key:
             # Ключ обязателен — иначе крах
-            raise RuntimeError("GEMINI_API_KEY not set. Copy .env.example -> .env")
-        self.client = genai.Client(api_key=api_key)
-        # Оборачиваем схемы скиллов в формат Gemini
-        self.tools = types.Tool(function_declarations=TOOL_SCHEMAS)
-        self.gen_config = types.GenerateContentConfig(
-            tools=[self.tools],
-            system_instruction=config.LLM_SYSTEM_PROMPT,
-            temperature=0.2,   # детерминированнее
-        )
+            raise RuntimeError("OPENAI_API_KEY not set. Copy .env.example -> .env")
+        self.client = OpenAI(api_key=api_key)
+        # OpenAI ожидает schemas обёрнутыми в {"type": "function", "function": {...}}
+        self.tools = [{"type": "function", "function": s} for s in TOOL_SCHEMAS]
 
-    def call(self, user_text: str) -> LLMResult:
-        """Send user_text to Gemini. Return the tool call (or plain text)."""
-        # Один запрос — один ответ
-        resp = self.client.models.generate_content(
-            model=config.GEMINI_MODEL,
-            contents=user_text,
-            config=self.gen_config,
+    def call(self, user_text: str, lang: str = "en") -> LLMResult:
+        """Send user_text to OpenAI. Return the tool call (or plain text)."""
+        # Явно указываем язык — иначе модель может ответить не на том языке
+        lang_name = {"en": "English", "ru": "Russian"}.get(lang, "English")
+        system_msg = (
+            f"{config.LLM_SYSTEM_PROMPT}\n\n"
+            f"The user is speaking in {lang_name}. "
+            f"Any text response you generate MUST be in {lang_name}."
         )
+        resp = self.client.chat.completions.create(
+            model=config.OPENAI_MODEL,
+            messages=[
+                {"role": "system", "content": system_msg},
+                {"role": "user", "content": user_text},
+            ],
+            tools=self.tools,
+            tool_choice="auto",
+            temperature=0.2,       # детерминированнее
+        )
+        msg = resp.choices[0].message
 
-        # Ищем function_call в ответе
-        for part in resp.candidates[0].content.parts:
-            fc = getattr(part, "function_call", None)
-            if fc and fc.name:
-                return LLMResult(tool_name=fc.name,
-                                 tool_args=dict(fc.args or {}),
-                                 text=None)
+        # Ищем tool call в ответе
+        if msg.tool_calls:
+            tc = msg.tool_calls[0]
+            return LLMResult(
+                tool_name=tc.function.name,
+                tool_args=json.loads(tc.function.arguments or "{}"),
+                text=None,
+            )
 
         # Нет вызова — просто текст
-        text = (getattr(resp, "text", None) or "").strip()
+        text = (msg.content or "").strip()
         return LLMResult(tool_name=None, tool_args=None,
                          text=text or "I didn't understand.")

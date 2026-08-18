@@ -55,17 +55,17 @@ def main() -> None:
                 continue
             print(f"[{lang}] Heard: {text}")
 
-            # Gemini решает какой скилл вызвать
-            result = llm.call(text)
+            # LLM решает какой скилл вызвать — язык передаём явно
+            result = llm.call(text, lang=lang)
             if result.tool_name:
                 print(f"Tool: {result.tool_name}({result.tool_args})")
-                raw = dispatch(result.tool_name, result.tool_args)
+                raw = dispatch(result.tool_name, result.tool_args, lang=lang)
             else:
                 raw = result.text
             print(f"Raw: {raw}")
 
-            # Переписываем в голосе Джарвиса
-            response = stylizer.stylize(raw) if stylizer else raw
+            # Переписываем в голосе Джарвиса — язык тоже передаём
+            response = stylizer.stylize(raw, lang=lang) if stylizer else raw
             print(f"Say: {response}\n")
 
             # Синтез и воспроизведение — используем эталон под язык команды
